@@ -1,7 +1,7 @@
 Summary: Fast compression and decompression utilities
 Name: ncompress
 Version: 4.2.4.4
-Release: 3%{?dist}
+Release: 3.1%{?dist}
 License: Public Domain
 Group:  Applications/File
 URL:    http://ncompress.sourceforge.net/
@@ -38,6 +38,11 @@ Patch5: ncompress-4.2.4.4-memmove.patch
 # ~> downstream
 Patch6: ncompress-4.2.4.4-silence-gcc.patch
 
+# do not set exit_code when an error is ignored 
+# ~> #1748685
+# ~> upstream (pkubat)
+Patch7: ncompress-4.2.4.4-exit-code-ignored.patch
+
 BuildRequires: glibc-devel fileutils
 
 %description
@@ -73,6 +78,7 @@ sed "s/\$(ARCH_FLAGS)/$ARCH_FLAGS/" Makefile.def > Makefile
 %patch4 -p1 -b .endians
 %patch5 -p1 -b .memmove
 %patch6 -p1 -b .silence-gcc
+%patch7 -p1 -b .exit-code-ignored
 
 %build
 make CFLAGS="%{optflags} %{?nc_endian} %{?nc_align}"
@@ -92,6 +98,9 @@ ln -sf compress.1 $RPM_BUILD_ROOT%{_mandir}/man1/uncompress.1
 %doc LZW.INFO README
 
 %changelog
+* Thu Apr 09 2020 Ondrej Dubaj <odubaj@redhat.com> - 4.2.4.4-3.1
+- Fixed exit code return when error is ignored (#1748685)
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 4.2.4.4-3
 - Mass rebuild 2014-01-24
 
